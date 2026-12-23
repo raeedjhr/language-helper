@@ -8,6 +8,19 @@
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: var(--font-sans), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   -webkit-font-smoothing: antialiased;
+}
+
+button:not(:disabled) {cursor:pointer}
+:focus-visible {outline:3px solid #047857;outline-offset:2px}
+button {min-height:40px}
+main .grid > *, header * {min-width:0}
+@media(max-width:639px){
+ header nav button {padding-inline:8px}
+ header > div, header > div > div {gap:6px}
+ header > div > button > :not(:last-child) {display:none}
+ main .flex:has(> button) {flex-wrap:wrap}
+ main section {min-width:0}
+ input,select,textarea {font-size:16px}
 }

@@ -1,5 +1,11 @@
 # Language Helper
 
+[Practice on GitHub Pages](https://raeedjhr.github.io/language-helper/)
+
+The browser version includes a three-phrase café exercise in nine languages without credentials. Live conversations, hints and recaps send messages directly to Google using your own Gemini key. Reloading clears the key. The dashboard starts empty. Saved vocabulary and progress use browser storage shared by this origin. Use only trusted devices.
+
+Run `npm ci` and `npm run build:pages` to create `out/`. Publish its contents including `.nojekyll` to the root of `gh-pages`. The build stages a static copy of the app and reuses its validation and prompts without server routes. Ollama and server credentials are available in the local Next.js version only.
+
 An AI roleplay language tutor built with **Next.js, TypeScript, and Tailwind CSS** that works with either **Google Gemini (free tier)** or **local Ollama (100% free & offline)**.
 
 ## Features
@@ -13,7 +19,7 @@ An AI roleplay language tutor built with **Next.js, TypeScript, and Tailwind CSS
   - Gentle **More natural phrasing** feedback on your messages without breaking character.
   - Interactive **Roleplay Goals** checklist.
 - **Session Recap:** Summary of what went well, phrasing upgrades, and useful vocabulary from your chat.
-- **Learning Dashboard:** Track daily streaks and XP goals, inspect your 7-day practice chart and 28-day consistency heatmap, filter by language, review saved phrases in a searchable **Vocabulary Bank** or interactive **Flashcard Quiz**, revisit phrasing upgrades, and replay past sessions (preloaded with sample demo data you can clear or reset anytime).
+- **Learning Dashboard:** Track daily streaks and XP goals, inspect your 7-day practice chart and 28-day consistency heatmap, filter by language, review saved phrases in a searchable **Vocabulary Bank** or interactive **Flashcard Quiz**, revisit phrasing upgrades, and replay past sessions.
 
 ## Getting Started
 

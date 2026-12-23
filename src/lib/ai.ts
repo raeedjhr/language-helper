@@ -53,17 +53,17 @@ export async function generateJson<T>({
   if (resolved.provider === "gemini") {
     if (!resolved.geminiApiKey) {
       throw new Error(
-        "Gemini API key is missing. Add GEMINI_API_KEY to .env.local or paste a free key in AI Settings (top right), or switch to local Ollama."
+        "Add a Gemini API key in Settings to start a conversation."
       );
     }
 
     const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
       resolved.geminiModel
-    )}:generateContent?key=${encodeURIComponent(resolved.geminiApiKey)}`;
+    )}:generateContent`;
 
     const response = await fetch(url, {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
+      headers: { "Content-Type": "application/json", "x-goog-api-key": resolved.geminiApiKey },
       body: JSON.stringify({
         system_instruction: {
           parts: [{ text: systemPrompt }],

@@ -96,7 +96,7 @@ export function ChatView({
           </button>
           <div>
             <div className="flex items-center gap-2">
-              <span className="text-base leading-none">{language.flag}</span>
+              <span className="text-base leading-none">{language.name}</span>
               <h1 className="text-sm font-semibold text-zinc-900 sm:text-base">{scenario.title}</h1>
               <span className="hidden rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium capitalize text-zinc-600 sm:inline">
                 {level}

@@ -1,5 +1,6 @@
 "use client";
 
+import { Warmup } from "./Warmup";
 import { useState } from "react";
 import {
   ArrowRight,
@@ -7,7 +8,6 @@ import {
   Building2,
   Coffee,
   Plane,
-  Sparkles,
   Stethoscope,
   Users,
   Wand2,
@@ -78,22 +78,9 @@ export function SetupView({
   };
 
   return (
-    <div className="mx-auto max-w-5xl space-y-10 px-4 py-8 sm:px-6 sm:py-10">
-      {/* Hero */}
-      <div className="max-w-2xl space-y-2.5">
-        <div className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-3 py-1 text-xs font-medium text-emerald-800">
-          <Sparkles className="h-3.5 w-3.5" />
-          Immersive AI Roleplay Practice
-        </div>
-        <h1 className="text-3xl font-bold tracking-tight text-zinc-900 sm:text-4xl">
-          Practice real conversations, not isolated flashcards.
-        </h1>
-        <p className="text-sm leading-relaxed text-zinc-600 sm:text-base">
-          Pick a language, level, and everyday scenario. Stay in character while getting instant
-          translations, reply hints, and gentle phrasing feedback.
-        </p>
-      </div>
-
+    <div className="mx-auto max-w-5xl space-y-5 px-4 py-5 sm:px-6 sm:py-6">
+      <div><h1 className="text-2xl font-bold tracking-tight">Practice a conversation</h1>
+      <p className="mt-1 text-sm text-zinc-600">Try three café phrases for free, or choose a scenario for a live roleplay.</p></div>
       {/* Step 1: Language */}
       <section className="space-y-3">
         <div className="flex items-center justify-between">
@@ -104,31 +91,11 @@ export function SetupView({
             Selected: <strong className="text-zinc-700">{selectedLanguage.name}</strong>
           </span>
         </div>
-        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-5">
-          {LANGUAGES.map((lang) => {
-            const active = lang.id === selectedLanguage.id;
-            return (
-              <button
-                key={lang.id}
-                type="button"
-                onClick={() => onSelectLanguage(lang)}
-                className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-2.5 text-left transition ${
-                  active
-                    ? "border-emerald-600 bg-white shadow-xs ring-1 ring-emerald-600"
-                    : "border-zinc-200/90 bg-white/70 hover:border-zinc-300 hover:bg-white"
-                }`}
-              >
-                <span className="text-xl leading-none" aria-hidden="true">
-                  {lang.flag}
-                </span>
-                <div className="min-w-0">
-                  <div className="truncate text-sm font-semibold text-zinc-900">{lang.name}</div>
-                  <div className="truncate text-xs text-zinc-500">{lang.nativeName}</div>
-                </div>
-              </button>
-            );
-          })}
-        </div>
+        <select className="w-full rounded-lg border border-zinc-300 bg-white p-3" aria-label="Practice language"
+          value={selectedLanguage.id} onChange={e=>onSelectLanguage(LANGUAGES.find(l=>l.id===e.target.value)!)}>
+          {LANGUAGES.map(l=><option key={l.id} value={l.id}>{l.name} · {l.nativeName}</option>)}
+        </select>
+        <Warmup key={selectedLanguage.id} language={selectedLanguage} />
       </section>
 
       {/* Step 2: Level */}
@@ -141,7 +108,7 @@ export function SetupView({
             const active = lvl.id === selectedLevel;
             return (
               <button
-                key={lvl.id}
+                key={lvl.id} aria-pressed={active}
                 type="button"
                 onClick={() => onSelectLevel(lvl.id)}
                 className={`rounded-xl border p-4 text-left transition ${
@@ -235,7 +202,7 @@ export function SetupView({
               const Icon = ICON_MAP[scenario.icon] ?? Coffee;
               return (
                 <button
-                  key={scenario.id}
+                  key={scenario.id} aria-pressed={active}
                   type="button"
                   onClick={() => {
                     setUseCustom(false);
@@ -267,12 +234,12 @@ export function SetupView({
       <div className="flex flex-col items-start justify-between gap-4 rounded-2xl border border-zinc-200 bg-white p-5 shadow-xs sm:flex-row sm:items-center">
         <div>
           <div className="text-sm font-semibold text-zinc-900">
-            {selectedLanguage.flag} {selectedLanguage.name} ·{" "}
+            {selectedLanguage.name} ·{" "}
             <span className="capitalize">{selectedLevel}</span> ·{" "}
             {useCustom ? customTitle || "Custom Roleplay" : selectedScenario.title}
           </div>
           <p className="mt-0.5 text-xs text-zinc-500">
-            The tutor will open in character so you can jump straight into speaking.
+            {process.env.NEXT_PUBLIC_PAGES ? "Live roleplay requires your own Gemini API key. Your messages go to Google." : "Connect Gemini or Ollama in settings for live roleplay."}
           </p>
         </div>
         <button

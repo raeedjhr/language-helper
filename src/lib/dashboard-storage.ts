@@ -408,16 +408,12 @@ export function loadDashboardData(): DashboardData {
   try {
     const raw = localStorage.getItem(DASHBOARD_STORAGE_KEY);
     if (!raw) {
-      const sample = createSampleDashboardData();
-      saveDashboardData(sample);
-      return sample;
+      return { sessions: [], vocabulary: [], dailyGoalXp: 60, hasSampleData: false };
     }
 
     const parsed = JSON.parse(raw) as Partial<DashboardData>;
     if (!Array.isArray(parsed.sessions) || !Array.isArray(parsed.vocabulary)) {
-      const sample = createSampleDashboardData();
-      saveDashboardData(sample);
-      return sample;
+      return { sessions: [], vocabulary: [], dailyGoalXp: 60, hasSampleData: false };
     }
 
     return {
@@ -430,9 +426,7 @@ export function loadDashboardData(): DashboardData {
       hasSampleData: Boolean(parsed.hasSampleData),
     };
   } catch {
-    const sample = createSampleDashboardData();
-    saveDashboardData(sample);
-    return sample;
+    return { sessions: [], vocabulary: [], dailyGoalXp: 60, hasSampleData: false };
   }
 }
 
@@ -447,11 +441,16 @@ export function clearSampleData(current: DashboardData): DashboardData {
   return next;
 }
 
-export function resetDashboardData(mode: "empty" | "sample"): DashboardData {
+export function resetDashboardData(mode: "empty" | "sample", current?: DashboardData): DashboardData {
   const next: DashboardData =
     mode === "sample"
       ? createSampleDashboardData()
       : { sessions: [], vocabulary: [], dailyGoalXp: 60, hasSampleData: false };
+  if (mode === "sample" && current) {
+    next.sessions.push(...current.sessions.filter(s => !s.isSample));
+    next.vocabulary.push(...current.vocabulary.filter(v => !v.isSample));
+    next.dailyGoalXp = current.dailyGoalXp;
+  }
   saveDashboardData(next);
   return next;
 }

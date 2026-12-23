@@ -1,5 +1,6 @@
 "use client";
 
+import { request } from "@/lib/request";
 import { useCallback, useEffect, useState } from "react";
 import {
   AlertCircle,
@@ -38,7 +39,7 @@ function createId() {
 }
 
 export function LanguageHelperApp() {
-  const [view, setView] = useState<"dashboard" | "setup" | "chat">("dashboard");
+  const [view, setView] = useState<"dashboard" | "setup" | "chat">("setup");
   const [dashboardData, setDashboardData] = useState<DashboardData | null>(null);
 
   const [language, setLanguage] = useState<LanguageOption>(LANGUAGES[0]);
@@ -72,7 +73,7 @@ export function LanguageHelperApp() {
   const refreshStatus = useCallback(async (ollamaBaseUrl?: string) => {
     try {
       const qs = ollamaBaseUrl ? `?ollamaBaseUrl=${encodeURIComponent(ollamaBaseUrl)}` : "";
-      const res = await fetch(`/api/status${qs}`);
+      const res = await request(`/api/status${qs}`);
       if (!res.ok) return;
       const data = (await res.json()) as ProviderStatus;
       setStatus(data);
@@ -109,6 +110,9 @@ export function LanguageHelperApp() {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw) as ProviderConfig;
+        delete parsed.geminiApiKey;
+        if (process.env.NEXT_PUBLIC_PAGES) parsed.provider = "gemini";
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
         setProviderConfig((prev) => ({ ...prev, ...parsed }));
         void refreshStatus(parsed.ollamaBaseUrl);
         return;
@@ -123,7 +127,7 @@ export function LanguageHelperApp() {
     setProviderConfig(next);
     setErrorBanner(null);
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...next, geminiApiKey: undefined }));
     } catch {
       // Ignore storage quota errors
     }
@@ -153,7 +157,7 @@ export function LanguageHelperApp() {
     romanization: string;
     feedback: MessageFeedback;
   }> => {
-    const res = await fetch("/api/chat", {
+    const res = await request("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -194,6 +198,10 @@ export function LanguageHelperApp() {
     languageOverride?: LanguageOption,
     levelOverride?: ProficiencyLevel
   ) => {
+    if (process.env.NEXT_PUBLIC_PAGES && !providerConfig.geminiApiKey?.trim()) {
+      setSettingsOpen(true);
+      return;
+    }
     const targetLanguage = languageOverride ?? language;
     const targetLevel = levelOverride ?? level;
 
@@ -279,7 +287,7 @@ export function LanguageHelperApp() {
     setErrorBanner(null);
     setLoadingHints(true);
     try {
-      const res = await fetch("/api/hint", {
+      const res = await request("/api/hint", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -310,7 +318,7 @@ export function LanguageHelperApp() {
     setRecap(null);
 
     try {
-      const res = await fetch("/api/recap", {
+      const res = await request("/api/recap", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -390,12 +398,12 @@ export function LanguageHelperApp() {
   return (
     <div className="min-h-screen bg-[#f8f7f4]">
       {/* Top Navbar */}
-      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#f8f7f4]/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-zinc-200/80 bg-[#f8f7f4]">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-4 sm:gap-6">
             <button
               type="button"
-              onClick={() => setView("dashboard")}
+              aria-label="Language Helper dashboard" onClick={() => setView("dashboard")}
               className="flex items-center gap-2.5 text-left"
             >
               <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-zinc-900 text-white">
@@ -443,7 +451,7 @@ export function LanguageHelperApp() {
 
           <button
             type="button"
-            onClick={() => setSettingsOpen(true)}
+            aria-label="AI settings" onClick={() => setSettingsOpen(true)}
             className="inline-flex items-center gap-2 rounded-xl border border-zinc-200 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 shadow-2xs transition hover:border-zinc-300 hover:bg-zinc-50"
           >
             {providerConfig.provider === "gemini" ? (
@@ -463,7 +471,7 @@ export function LanguageHelperApp() {
           <div className="flex items-start justify-between gap-3 rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-xs text-red-800">
             <div className="flex items-start gap-2">
               <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-red-600" />
-              <span>{errorBanner}</span>
+              <span role="alert">{errorBanner}</span>
             </div>
             <button
               type="button"
@@ -523,14 +531,14 @@ export function LanguageHelperApp() {
       </main>
 
       {/* Modals */}
-      <SettingsModal
+      {settingsOpen && <SettingsModal
         open={settingsOpen}
         onClose={() => setSettingsOpen(false)}
         config={providerConfig}
         onSave={handleSaveConfig}
         status={status}
         onRefreshStatus={refreshStatus}
-      />
+      />}
 
       <RecapModal
         open={recapOpen}

@@ -207,13 +207,14 @@ export function DashboardView({
   };
 
   const handleResetAll = () => {
+    if (!confirm("Delete all saved sessions and vocabulary on this device?")) return;
     setLanguageFilter(null);
     onUpdateData(resetDashboardData("empty"));
   };
 
   const handleLoadDemo = () => {
     setLanguageFilter(null);
-    onUpdateData(resetDashboardData("sample"));
+    onUpdateData(resetDashboardData("sample", data));
   };
 
   const safeQuizIndex =
@@ -307,7 +308,7 @@ export function DashboardView({
           <span>
             Filtering Vocabulary, Phrasing Upgrades, and History by{" "}
             <strong>
-              {activeLanguageLabel.languageFlag} {activeLanguageLabel.languageName}
+               {activeLanguageLabel.languageName}
             </strong>
           </span>
           <button
@@ -584,7 +585,7 @@ export function DashboardView({
                     >
                       <div className="flex items-center justify-between text-xs">
                         <span className="font-semibold text-zinc-800">
-                          {stat.languageFlag} {stat.languageName}
+                           {stat.languageName}
                         </span>
                         <span className="text-[11px] text-zinc-500">
                           {stat.sessionsCount} {stat.sessionsCount === 1 ? "chat" : "chats"} ·{" "}
@@ -737,7 +738,7 @@ export function DashboardView({
                 >
                   <div className="min-w-0">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="text-sm leading-none">{item.languageFlag}</span>
+                      <span className="text-sm leading-none"></span>
                       <span className="text-sm font-semibold text-zinc-900">{item.term}</span>
                       {item.romanization && (
                         <span className="text-xs italic text-zinc-500">({item.romanization})</span>
@@ -790,7 +791,7 @@ export function DashboardView({
                 <div className="flex items-center justify-between text-xs text-zinc-500">
                   <span>
                     Card {safeQuizIndex + 1} of {filteredVocab.length} ·{" "}
-                    {currentQuizCard.languageFlag} {currentQuizCard.languageName}
+                     {currentQuizCard.languageName}
                   </span>
                   <span
                     className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${
@@ -933,7 +934,7 @@ export function DashboardView({
                 >
                   <div className="flex items-center justify-between gap-2 text-[11px] text-zinc-500">
                     <span>
-                      {imp.languageFlag} {imp.scenarioTitle}
+                       {imp.scenarioTitle}
                     </span>
                     <button
                       type="button"
@@ -1013,7 +1014,7 @@ export function DashboardView({
                 >
                   <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
                     <div className="flex items-start gap-3">
-                      <span className="mt-0.5 text-2xl leading-none">{session.languageFlag}</span>
+                      <span className="mt-0.5 text-2xl leading-none"></span>
                       <div>
                         <div className="flex flex-wrap items-center gap-2">
                           <h3 className="text-sm font-semibold text-zinc-900">
